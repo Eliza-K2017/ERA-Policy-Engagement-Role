@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ERA Fellowship — Policy Engagement Lead</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Tokens ── */
+    :root, [data-theme='light'] {
+      --bg: #f7f6f2; --surface: #f9f8f5; --surface-off: #f0ede8;
+      --border: #d4d1ca; --text: #28251d; --muted: #7a7974; --faint: #bab9b4;
+      --inv: #f9f8f4;
+      --teal: #01696f; --teal-dark: #0c4e54; --teal-hi: #cedcd8;
+      --shadow: 0 4px 24px oklch(0.2 0.01 80 / 0.10);
+      --r: 0.75rem; --r-lg: 1.25rem;
+      --fd: 'DM Serif Display', Georgia, serif;
+      --fb: 'DM Sans', 'Helvetica Neue', sans-serif;
+    }
+    [data-theme='dark'] {
+      --bg: #171614; --surface: #1c1b19; --surface-off: #242321;
+      --border: #393836; --text: #cdccca; --muted: #797876; --faint: #5a5957;
+      --inv: #2b2a28;
+      --teal: #4f98a3; --teal-dark: #227f8b; --teal-hi: #1e3a3d;
+      --shadow: 0 4px 24px oklch(0 0 0 / 0.35);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme]) {
+        --bg: #171614; --surface: #1c1b19; --surface-off: #242321;
+        --border: #393836; --text: #cdccca; --muted: #797876; --faint: #5a5957;
+        --inv: #2b2a28; --teal: #4f98a3; --teal-dark: #227f8b; --teal-hi: #1e3a3d;
+        --shadow: 0 4px 24px oklch(0 0 0 / 0.35);
+      }
+    }
+
+    /* ── Reset ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: var(--fb); background: #111; }
+    button { cursor: pointer; background: none; border: none; color: inherit; font: inherit; }
+    svg { display: block; }
+
+    /* ── Deck shell ── */
+    #deck {
+      width: 100vw; height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      background: var(--bg);
+    }
+
+    /* ── Slide base ── */
+    .slide {
+      position: absolute;
+      /* Fill entire viewport, no letterboxing */
+      width: 100vw;
+      height: 100vh;
+      background: var(--bg);
+      border-radius: 0;
+      overflow: hidden;
+      display: none;
+      flex-direction: column;
+      transition: none;
+    }
+    .slide.active { display: flex; }
+
+    /* ── Branding strip (top of every slide) ── */
+    .brand-strip {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.8rem 3rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+    .brand-left { display: flex; align-items: center; gap: 0.6rem; }
+    .brand-name { font-size: 0.9rem; font-weight: 600; color: var(--text); letter-spacing: -0.01em; }
+    .brand-right { font-size: 0.82rem; color: var(--muted); padding-right: 2.8rem; }
+
+    /* ── Slide content ── */
+    .slide-body {
+      flex: 1; min-height: 0;
+      padding: 2.5rem 3rem 2rem;
+      display: flex; flex-direction: column;
+    }
+    .slide-kicker {
+      font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--teal);
+      background: var(--teal-hi);
+      display: inline-block;
+      padding: 0.25rem 0.8rem; border-radius: 9999px;
+      margin-bottom: 1rem; align-self: flex-start;
+    }
+    .slide-title {
+      font-family: var(--fd); font-size: clamp(1.8rem, 3.8vw, 3rem);
+      color: var(--text); line-height: 1.15; margin-bottom: 1rem;
+    }
+    .slide-title em { font-style: italic; color: var(--teal); }
+    .slide-body > p {
+      font-size: clamp(0.95rem, 1.5vw, 1.1rem); color: var(--muted);
+      line-height: 1.65; max-width: 58ch;
+    }
+
+    /* ── SLIDE 1: Hero ── */
+    .slide-hero {
+      background: linear-gradient(145deg, var(--bg) 0%, color-mix(in oklab, var(--teal) 12%, var(--bg)) 100%);
+    }
+    .hero-meta { margin-top: auto; }
+    .hero-tag { font-size: 0.72rem; color: var(--muted); }
+
+    /* ── SLIDE 2: Gap ── */
+    .gap-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 2rem; margin-top: 1rem; flex: 1; min-height: 0;
+    }
+    .gap-text p {
+      font-size: clamp(0.9rem, 1.4vw, 1rem); color: var(--muted);
+      line-height: 1.7; margin-bottom: 0.75rem;
+    }
+    .gap-text p strong { color: var(--text); }
+    .gap-stats { display: flex; flex-direction: column; gap: 0.85rem; }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r); padding: 1rem 1.4rem;
+      display: flex; align-items: baseline; gap: 1rem;
+    }
+    .stat-card.accent { background: var(--teal); border-color: var(--teal-dark); }
+    .stat-num { font-family: var(--fd); font-size: 2.6rem; color: var(--teal); line-height: 1; }
+    .stat-card.accent .stat-num { color: white; }
+    .stat-lbl { font-size: 0.9rem; color: var(--muted); }
+    .stat-card.accent .stat-lbl { color: rgba(255,255,255,0.8); }
+
+    /* ── SLIDE 3: Role ── */
+    .slide-dark { background: var(--text); }
+    [data-theme='dark'] .slide-dark { background: var(--surface); border: 1px solid var(--border); }
+    .slide-dark .brand-strip { background: color-mix(in oklab, var(--text) 90%, black); border-color: rgba(255,255,255,0.1); }
+    [data-theme='dark'] .slide-dark .brand-strip { background: var(--surface-off); border-color: var(--border); }
+    .slide-dark .brand-name { color: var(--inv); }
+    [data-theme='dark'] .slide-dark .brand-name { color: var(--text); }
+    .slide-dark .brand-right { color: rgba(255,255,255,0.4); }
+    [data-theme='dark'] .slide-dark .brand-right { color: var(--muted); }
+    .slide-dark .slide-kicker {
+      background: rgba(255,255,255,0.12);
+      color: color-mix(in oklab, var(--teal) 60%, white);
+    }
+    [data-theme='dark'] .slide-dark .slide-kicker { background: var(--teal-hi); color: var(--teal); }
+    .slide-dark .slide-title { color: white; }
+    [data-theme='dark'] .slide-dark .slide-title { color: var(--text); }
+    .slide-dark .slide-body > p { color: rgba(255,255,255,0.55); }
+    [data-theme='dark'] .slide-dark .slide-body > p { color: var(--muted); }
+    .roles-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 0.85rem; margin-top: 1rem; flex: 1; min-height: 0;
+    }
+    .role-card {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: var(--r); padding: 1rem 1.2rem;
+    }
+    [data-theme='dark'] .role-card { background: var(--surface-off); border-color: var(--border); }
+    .role-card h4 {
+      font-family: var(--fb); font-weight: 600; font-size: 0.95rem;
+      color: white; margin-bottom: 0.45rem;
+    }
+    [data-theme='dark'] .role-card h4 { color: var(--text); }
+    .role-card p { font-size: 0.85rem; color: rgba(255,255,255,0.55); line-height: 1.55; max-width: none; }
+    [data-theme='dark'] .role-card p { color: var(--muted); }
+
+    /* ── SLIDE 4: Success ── */
+    .success-list { flex: 1; min-height: 0; margin-top: 0.8rem; display: flex; flex-direction: column; gap: 0; }
+    .success-row {
+      display: grid; grid-template-columns: 70px 1fr;
+      gap: 1rem; align-items: baseline;
+      padding: 0.75rem 1.2rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 0;
+    }
+    .success-row:first-child { border-radius: var(--r) var(--r) 0 0; }
+    .success-row:last-child { border-bottom: none; border-radius: 0 0 var(--r) var(--r); }
+    .s-num { font-family: var(--fd); font-size: 1.7rem; color: var(--teal); line-height: 1; }
+    .s-body h4 { font-size: 0.95rem; font-weight: 600; color: var(--text); margin-bottom: 0.2rem; }
+    .s-body p { font-size: 0.85rem; color: var(--muted); line-height: 1.55; max-width: none; }
+
+    /* ── SLIDE 5: Why Now ── */
+    .slide-accent {
+      background: color-mix(in oklab, var(--teal) 10%, var(--bg));
+    }
+    [data-theme='dark'] .slide-accent {
+      background: color-mix(in oklab, var(--teal) 10%, var(--bg));
+    }
+    .why-body p {
+      font-size: clamp(0.95rem, 1.5vw, 1.05rem); color: var(--muted);
+      line-height: 1.75; margin-bottom: 0.85rem; max-width: 72ch;
+    }
+    .why-body p strong { color: var(--text); }
+    .why-highlight {
+      margin-top: auto;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r); padding: 1rem 1.4rem;
+      font-size: 0.95rem; font-weight: 600; color: var(--teal);
+      display: inline-block; align-self: flex-start;
+    }
+
+    /* ── SLIDE 6: The Ask ── */
+    .ask-body {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;
+      margin-top: 1rem; flex: 1; min-height: 0; align-items: start;
+    }
+    .ask-intro {
+      font-size: clamp(0.92rem, 1.4vw, 1rem); color: var(--muted);
+      line-height: 1.75; max-width: 40ch !important;
+    }
+    .ask-list { display: flex; flex-direction: column; gap: 0.75rem; }
+    .ask-item {
+      display: flex; align-items: flex-start; gap: 0.65rem;
+      font-size: 0.95rem; color: var(--text); line-height: 1.5;
+    }
+    .ask-item svg { flex-shrink: 0; color: var(--teal); margin-top: 2px; }
+
+    /* ── Nav Controls ── */
+    #controls {
+      position: fixed; bottom: 1.8rem; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 0.75rem;
+      background: color-mix(in oklab, #1a1a18 88%, transparent);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      padding: 0.55rem 1.2rem; border-radius: 9999px;
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      z-index: 200;
+    }
+    .ctrl-btn {
+      width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: rgba(255,255,255,0.8);
+      transition: background 0.15s, color 0.15s;
+    }
+    .ctrl-btn:hover { background: rgba(255,255,255,0.15); color: white; }
+    .ctrl-btn:disabled { opacity: 0.3; cursor: default; }
+    #slide-counter { font-size: 0.75rem; color: rgba(255,255,255,0.6); min-width: 3.5rem; text-align: center; }
+    .ctrl-dots { display: flex; gap: 6px; align-items: center; }
+    .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: rgba(255,255,255,0.3); transition: background 0.2s, transform 0.2s;
+      cursor: pointer;
+    }
+    .dot.active { background: white; transform: scale(1.4); }
+
+    #theme-btn {
+      position: fixed; top: 1rem; right: 1rem; z-index: 200;
+      width: 36px; height: 36px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      background: color-mix(in oklab, #111 70%, transparent);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.7); transition: color 0.15s, background 0.15s;
+    }
+    #theme-btn:hover { color: white; background: rgba(255,255,255,0.15); }
+
+    /* ── Print hint ── */
+    @media print {
+      .slide { display: flex !important; page-break-after: always; border-radius: 0; }
+      #controls, #theme-btn { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<button id="theme-btn" aria-label="Toggle theme" data-theme-toggle>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+</button>
+
+<div id="deck">
+
+  <!-- SLIDE 1 — HERO -->
+  <div class="slide slide-hero active" data-slide="1">
+    <div class="brand-strip">
+      <div class="brand-left">
+        <svg width="22" height="22" viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="6" fill="var(--teal)"/><path d="M7 8h14M7 14h9M7 20h14" stroke="white" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span class="brand-name">ERA Fellowship</span>
+      </div>
+      <span class="brand-right">A proposal · June 2026</span>
+    </div>
+    <div class="slide-body" style="justify-content:center; padding-block: 2rem 1.5rem;">
+      <div class="slide-kicker">A proposal for ERA Fellowship</div>
+      <h1 class="slide-title" style="font-size: clamp(2.4rem, 5.5vw, 4.2rem); max-width:16ch; margin-bottom: 1.2rem;">
+        Taking ERA's research<br><em>into the world.</em>
+      </h1>
+      <p style="font-size: clamp(1rem, 1.6vw, 1.15rem); max-width:52ch; line-height: 1.7;">
+        ERA produces some of the most promising early-career AI safety and governance research in the UK. This is a proposal for the function that turns that research into real-world policy influence.
+      </p>
+      <div class="hero-meta" style="margin-top: 2rem;">
+        <p class="hero-tag">Policy Engagement Lead · Presented to Jonathan, ERA Program Lead · Eliza Krigman</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2 — THE OPPORTUNITY -->
+  <div class="slide" data-slide="2">
+    <div class="brand-strip">
+      <div class="brand-left">
+        <svg width="22" height="22" viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="6" fill="var(--teal)"/><path d="M7 8h14M7 14h9M7 20h14" stroke="white" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span class="brand-name">ERA Fellowship</span>
+      </div>
+      <span class="brand-right">The Opportunity</span>
+    </div>
+    <div class="slide-body">
+      <div class="slide-kicker">The opportunity</div>
+      <h2 class="slide-title">ERA's research deserves<br>a bigger stage.</h2>
+      <div class="gap-grid">
+        <div class="gap-text">
+          <p>ERA produces a cohort of policy-relevant research from some of the most talented early-career minds in AI safety twice a year.</p>
+          <p>The organisations making the greatest impact today have invested in the <strong>translation layer</strong> between researcher and decision-maker.</p>
+          <p>ERA does not yet have that function. This proposal argues it should.</p>
+        </div>
+        <div class="gap-stats">
+          <div class="stat-card">
+            <div class="stat-num">10<span style="font-size:1rem; font-family:var(--fb);">wks</span></div>
+            <div class="stat-lbl">of fresh research, every cohort</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" style="font-size:1.9rem;">0</div>
+            <div class="stat-lbl">dedicated external policy function</div>
+          </div>
+          <div class="stat-card accent">
+            <div class="stat-num" style="color:white;">1</div>
+            <div class="stat-lbl">role that would change this</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3 — THE ROLE -->
+  <div class="slide slide-dark" data-slide="3">
+    <div class="brand-strip">
+      <div class="brand-left">
+        <svg width="22" height="22" viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="6" fill="var(--teal)"/><path d="M7 8h14M7 14h9M7 20h14" stroke="white" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span class="brand-name">ERA Fellowship</span>
+      </div>
+      <span class="brand-right">The Role</span>
+    </div>
+    <div class="slide-body">
+      <div class="slide-kicker">Policy Engagement Lead</div>
+      <h2 class="slide-title">Six areas of impact.</h2>
+      <div class="roles-grid">
+        <div class="role-card">
+          <h4>Policy Translation</h4>
+          <p>Fellows' research converted into briefing notes and policy recommendations for MPs, civil servants, and journalists.</p>
+        </div>
+        <div class="role-card">
+          <h4>Westminster &amp; Whitehall</h4>
+          <p>Proactive meetings with MPs, Lords, parliamentary researchers, and civil servants on AI regulation and national security.</p>
+        </div>
+        <div class="role-card">
+          <h4>Media &amp; Press Relations</h4>
+          <p>Network of technology and policy journalists receiving background briefings, story pitches, and commentary.</p>
+        </div>
+        <div class="role-card">
+          <h4>Ecosystem Coordination</h4>
+          <p>Relationships with CLTR and GovAI to identify opportunities for joint advocacy, briefings and events.</p>
+        </div>
+        <div class="role-card">
+          <h4>External Representation</h4>
+          <p>ERA represented at conferences, roundtables, and parliamentary events — building substantive reputation.</p>
+        </div>
+        <div class="role-card">
+          <h4>Policy Content &amp; Calendar</h4>
+          <p>Briefing papers, op-eds, consultation responses, and white papers — aligned to parliamentary timetables.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4 — SUCCESS -->
+  <div class="slide" data-slide="4">
+    <div class="brand-strip">
+      <div class="brand-left">
+        <svg width="22" height="22" viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="6" fill="var(--teal)"/><path d="M7 8h14M7 14h9M7 20h14" stroke="white" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span class="brand-name">ERA Fellowship</span>
+      </div>
+      <span class="brand-right">Year One</span>
+    </div>
+    <div class="slide-body">
+      <div class="slide-kicker">Impact</div>
+      <h2 class="slide-title">What success looks like<br>in year one.</h2>
+      <div class="success-list">
+        <div class="success-row">
+          <div class="s-num">01</div>
+          <div class="s-body"><h4>Policy reach</h4><p>ERA research cited in a parliamentary briefing, select committee submission, or government consultation. Active Whitehall and Westminster pipeline established.</p></div>
+        </div>
+        <div class="success-row">
+          <div class="s-num">02</div>
+          <div class="s-body"><h4>Media presence</h4><p>Substantive coverage in at least two national or specialist outlets. Journalists receiving regular ERA briefings and story ideas.</p></div>
+        </div>
+        <div class="success-row">
+          <div class="s-num">03</div>
+          <div class="s-body"><h4>Ecosystem integration</h4><p>Formalised relationships with two or more organisations — e.g. GovAI, CLTR — with clear channels for shared research and joint engagement.</p></div>
+        </div>
+        <div class="success-row">
+          <div class="s-num">04</div>
+          <div class="s-body"><h4>Policy content output</h4><p>A suite of ERA policy outputs — briefing notes, white paper, or consultation responses — produced and distributed.</p></div>
+        </div>
+        <div class="success-row">
+          <div class="s-num">05</div>
+          <div class="s-body"><h4>Strategic clarity</h4><p>ERA leadership holds a clear external engagement strategy for year two — policy calendar, target relationships, and impact metrics — owned by this role.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5 — WHY NOW -->
+  <div class="slide slide-accent" data-slide="5">
+    <div class="brand-strip" style="background: color-mix(in oklab, var(--teal) 8%, var(--surface));">
+      <div class="brand-left">
+        <svg width="22" height="22" viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="6" fill="var(--teal)"/><path d="M7 8h14M7 14h9M7 20h14" stroke="white" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span class="brand-name">ERA Fellowship</span>
+      </div>
+      <span class="brand-right">Why Now</span>
+    </div>
+    <div class="slide-body" style="justify-content: space-between;">
+      <div>
+        <div class="slide-kicker">Why now</div>
+        <h2 class="slide-title">Lead Now or Follow Later.</h2>
+        <div class="why-body">
+          <p>The AI governance policy landscape in Westminster and worldwide is <strong>moving fast</strong>. With AI safety and societal concerns growing, policymakers are actively looking for credible, research-backed voices.</p>
+          <p>ERA is uniquely positioned: Cambridge-based, research-credible, producing a new cohort twice a year. No other fellowship-format organisation in the ecosystem has built a dedicated policy engagement function. <strong>ERA could lead on this.</strong></p>
+          <p>This role does not require ERA to become a think tank. It requires one senior person to ensure the research ERA already produces reaches the people who need to act on it.</p>
+        </div>
+      </div>
+      <div class="why-highlight">
+        ERA could be the fellowship that shapes AI policy — not just the one that trains the people who do.
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6 — THE ASK -->
+  <div class="slide" data-slide="6">
+    <div class="brand-strip">
+      <div class="brand-left">
+        <svg width="22" height="22" viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="6" fill="var(--teal)"/><path d="M7 8h14M7 14h9M7 20h14" stroke="white" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span class="brand-name">ERA Fellowship</span>
+      </div>
+      <span class="brand-right">The Proposal</span>
+    </div>
+    <div class="slide-body">
+      <div class="slide-kicker">The proposal</div>
+      <h2 class="slide-title">One role. Significant leverage.</h2>
+      <div class="ask-body">
+        <p class="ask-intro">The Policy Engagement Lead is ERA's first external-facing policy function — a senior, strategic hire who will build this function from the ground up and define how ERA engages with the world beyond Cambridge.</p>
+        <div class="ask-list">
+          <div class="ask-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Translates ERA research into policy influence</span>
+          </div>
+          <div class="ask-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Builds ERA's external credibility and brand</span>
+          </div>
+          <div class="ask-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Connects ERA to key decision-makers and AI research partners</span>
+          </div>
+          <div class="ask-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Attracts better fellows, funders, and collaborators</span>
+          </div>
+          <div class="ask-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Positions ERA as a field-shaper, not just a fellowship</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /deck -->
+
+<!-- Nav controls -->
+<div id="controls">
+  <button class="ctrl-btn" id="prev-btn" disabled aria-label="Previous slide">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+  </button>
+  <div class="ctrl-dots" id="dots"></div>
+  <span id="slide-counter">1 / 6</span>
+  <button class="ctrl-btn" id="next-btn" aria-label="Next slide">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+  </button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+  const counter = document.getElementById('slide-counter');
+  const dotsEl  = document.getElementById('dots');
+  let current = 0;
+  const total = slides.length;
+
+  // Build dots
+  for (let i = 0; i < total; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.addEventListener('click', () => goTo(i));
+    dotsEl.appendChild(d);
+  }
+
+  function goTo(n) {
+    slides[current].classList.remove('active');
+    dotsEl.children[current].classList.remove('active');
+    current = Math.max(0, Math.min(n, total - 1));
+    slides[current].classList.add('active');
+    dotsEl.children[current].classList.add('active');
+    counter.textContent = (current + 1) + ' / ' + total;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === total - 1;
+  }
+
+  prevBtn.addEventListener('click', () => goTo(current - 1));
+  nextBtn.addEventListener('click', () => goTo(current + 1));
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); goTo(current + 1); }
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')                    { e.preventDefault(); goTo(current - 1); }
+  });
+
+  // Theme toggle
+  const themeBtn = document.getElementById('theme-btn');
+  const root = document.documentElement;
+  let theme = matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light';
+  root.setAttribute('data-theme', theme);
+
+  const sun = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>';
+  const moon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  themeBtn.innerHTML = theme === 'dark' ? sun : moon;
+
+  themeBtn.addEventListener('click', () => {
+    theme = theme === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', theme);
+    themeBtn.innerHTML = theme === 'dark' ? sun : moon;
+  });
+</script>
+<script data-pplx-inline-edit>
+(function () {
+  if (window === window.top) return;
+
+  const allowedParentOrigins = ["https://www.perplexity.ai","https://perplexity.ai","https://testing.perplexity.ai","https://staging.perplexity.ai","https://*.preview.i.perplexity.ai","http://localhost:3000","http://127.0.0.1:3000","http://localhost:5173","http://127.0.0.1:5173"];
+  const MAX_FONT_BYTES = 500 * 1024;
+  const MAX_TOTAL_FONT_BYTES = 2 * 1024 * 1024;
+  let scrollForwarding = false;
+  let scrollRaf = 0;
+  let trustedTopOrigin = null;
+
+  // Allow entries like "https://*.preview.i.perplexity.ai" — the wildcard
+  // matches a single DNS label (no dots), so "https://*.foo" cannot stretch
+  // across multiple labels.
+  function matchesAllowedOrigin(origin) {
+    if (!origin) return false;
+    for (const entry of allowedParentOrigins) {
+      if (!entry.includes("*")) {
+        if (entry === origin) return true;
+        continue;
+      }
+      const pattern = new RegExp(
+        "^" +
+          entry.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^.]+") +
+          "$",
+      );
+      if (pattern.test(origin)) return true;
+    }
+    return false;
+  }
+
+  // Trust decision: when the sender is same-origin-visible (event.origin is a
+  // real origin like https://www.perplexity.ai) we trust event.origin directly.
+  // When event.origin is "null" (opaque broker srcdoc), we fall back to the
+  // broker's stamped `parentOrigin` to identify the top window. The fallback
+  // is claim-only — we rely on the browser's native `targetOrigin` enforcement
+  // on the response path (see postToTrustedTop) to ensure replies can't be
+  // delivered to anyone but the actual top window of that claimed origin.
+  function getTrustedParentOrigin(event) {
+    const forwardedParentOrigin =
+      typeof event.data.parentOrigin === "string" ? event.data.parentOrigin : null;
+    const parentOrigin = event.origin === "null" ? forwardedParentOrigin : event.origin;
+    return matchesAllowedOrigin(parentOrigin) ? parentOrigin : null;
+  }
+
+  // All responses go to window.top with targetOrigin = the allowlisted origin.
+  // An attacker that iframes us inside their own null-origin broker can claim
+  // any parentOrigin they like, but the browser will drop the reply whenever
+  // the real top's origin doesn't match — so the screenshot never leaves.
+  function postToTrustedTop(message) {
+    if (!trustedTopOrigin) return;
+    try {
+      window.top.postMessage(message, trustedTopOrigin);
+    } catch (_error) {}
+  }
+
+  function inlineAll(original, clone) {
+    if (original.nodeType !== 1 || clone.nodeType !== 1) return;
+
+    try {
+      const computedStyle = getComputedStyle(original);
+      // cssText on a computed style is the serialized declaration in modern
+      // Chromium/Safari — a single read beats enumerating ~400 longhand
+      // properties. Firefox returns "" here, so we fall back on empty.
+      const serialized = computedStyle.cssText;
+      if (serialized) {
+        clone.style.cssText = serialized;
+      } else {
+        const parts = new Array(computedStyle.length);
+        for (let index = 0; index < computedStyle.length; index += 1) {
+          const property = computedStyle[index];
+          parts[index] = `${property}:${computedStyle.getPropertyValue(property)};`;
+        }
+        clone.style.cssText = parts.join("");
+      }
+    } catch (_error) {}
+
+    const originalChildren = original.children;
+    const clonedChildren = clone.children;
+    for (
+      let index = 0;
+      index < originalChildren.length && index < clonedChildren.length;
+      index += 1
+    ) {
+      inlineAll(originalChildren[index], clonedChildren[index]);
+    }
+  }
+
+  function extractFontUrl(srcValue) {
+    const matches = [
+      ...srcValue.matchAll(
+        /url\(["']?([^"')]+)["']?\)(?:\s*format\(["']?([^"')]+)["']?\))?/gi,
+      ),
+    ];
+    if (matches.length === 0) return null;
+    const woff2 = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff2"));
+    if (woff2) return woff2[1];
+    const woff = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff"));
+    if (woff) return woff[1];
+    return matches[0][1];
+  }
+
+  // Cache resolved font URL -> data URI across captures. Fonts on a page
+  // essentially never change, and a batch run emits multiple captures back to
+  // back — without this we'd refetch + re-base64 every time.
+  const fontDataUriCache = new Map();
+  const SRC_DECLARATION_RE = /src\s*:\s*[^;}]+/i;
+
+  async function fetchAsDataUri(url) {
+    if (fontDataUriCache.has(url)) return fontDataUriCache.get(url);
+    let dataUri = null;
+    try {
+      const response = await fetch(url, { mode: "cors", credentials: "omit" });
+      if (response.ok) {
+        const blob = await response.blob();
+        if (blob.size <= MAX_FONT_BYTES) {
+          dataUri = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () =>
+              resolve(typeof reader.result === "string" ? reader.result : null);
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(blob);
+          });
+        }
+      }
+    } catch (_error) {
+      dataUri = null;
+    }
+    fontDataUriCache.set(url, dataUri);
+    return dataUri;
+  }
+
+  function collectFontFaceRuleTexts() {
+    const rules = [];
+    for (const sheet of document.styleSheets) {
+      let cssRules;
+      try {
+        cssRules = sheet.cssRules;
+      } catch (_error) {
+        continue;
+      }
+      if (!cssRules) continue;
+      for (const rule of cssRules) {
+        const cssText = rule.cssText || "";
+        if (cssText.startsWith("@font-face")) rules.push(cssText);
+      }
+    }
+    return rules;
+  }
+
+  async function buildInlinedFontCss() {
+    const ruleTexts = collectFontFaceRuleTexts();
+    if (ruleTexts.length === 0) return null;
+
+    const resolved = ruleTexts.map((cssText) => {
+      if (!SRC_DECLARATION_RE.test(cssText)) return null;
+      const srcMatch = cssText.match(/src\s*:\s*([^;}]+)[;}]/i);
+      if (!srcMatch) return null;
+      const url = extractFontUrl(srcMatch[1]);
+      if (!url) return null;
+      try {
+        return { cssText, url: new URL(url, document.baseURI).href };
+      } catch (_error) {
+        return null;
+      }
+    });
+
+    const dataUris = await Promise.all(
+      resolved.map((entry) => (entry ? fetchAsDataUri(entry.url) : Promise.resolve(null))),
+    );
+
+    const inlined = [];
+    let totalBytes = 0;
+    for (let index = 0; index < resolved.length; index += 1) {
+      const entry = resolved[index];
+      const dataUri = dataUris[index];
+      if (!entry || !dataUri) continue;
+      const approxBytes = dataUri.length * 0.75;
+      if (totalBytes + approxBytes > MAX_TOTAL_FONT_BYTES) break;
+      totalBytes += approxBytes;
+      inlined.push(entry.cssText.replace(SRC_DECLARATION_RE, `src: url("${dataUri}")`));
+    }
+    return inlined.length > 0 ? inlined.join("\n") : null;
+  }
+
+  function stripExternal(clone) {
+    const images = clone.querySelectorAll("img");
+    for (let index = 0; index < images.length; index += 1) {
+      const src = images[index].getAttribute("src");
+      if (src && !src.startsWith("data:")) images[index].removeAttribute("src");
+    }
+
+    const elements = clone.querySelectorAll("*");
+    for (let index = 0; index < elements.length; index += 1) {
+      const style = elements[index].style.cssText;
+      if (style && style.includes("url(")) {
+        elements[index].style.cssText = style.replace(
+          /url\(["']?(?!data:)[^)"']*["']?\)/gi,
+          "none",
+        );
+      }
+    }
+  }
+
+  function emitScroll() {
+    scrollRaf = 0;
+    if (!scrollForwarding) return;
+    postToTrustedTop({
+      type: "INLINE_EDIT_SCROLL",
+      scrollX: window.scrollX,
+      scrollY: window.scrollY,
+    });
+  }
+
+  window.addEventListener(
+    "scroll",
+    function () {
+      if (!scrollForwarding || scrollRaf) return;
+      scrollRaf = requestAnimationFrame(emitScroll);
+    },
+    { passive: true, capture: true },
+  );
+
+  async function handleCaptureRequest(event) {
+    const requestId = event.data.requestId;
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    function postResult(dataUrl) {
+      postToTrustedTop({
+        type: "INLINE_EDIT_SCREENSHOT_RESULT",
+        requestId,
+        dataUrl,
+        scrollX,
+        scrollY,
+      });
+    }
+
+    try {
+      // Wait for any pending web fonts to resolve so both inline metrics and
+      // the @font-face inlining below see the same loaded faces.
+      if (document.fonts && document.fonts.ready) {
+        try {
+          await document.fonts.ready;
+        } catch (_error) {}
+      }
+
+      const clone = document.documentElement.cloneNode(true);
+      inlineAll(document.documentElement, clone);
+
+      const removedNodes = clone.querySelectorAll("script,link[rel=\"stylesheet\"],style");
+      for (let index = 0; index < removedNodes.length; index += 1) {
+        removedNodes[index].remove();
+      }
+
+      stripExternal(clone);
+
+      // Re-embed web fonts as data-URI @font-face rules so the SVG rasterizer
+      // can resolve them — external font URLs aren't fetched during
+      // foreignObject rendering, which would otherwise force a fallback face
+      // and change text metrics.
+      const inlinedFontCss = await buildInlinedFontCss();
+      if (inlinedFontCss) {
+        const styleEl = document.createElement("style");
+        styleEl.textContent = inlinedFontCss;
+        const head = clone.querySelector("head");
+        if (head) head.appendChild(styleEl);
+        else clone.insertBefore(styleEl, clone.firstChild);
+      }
+
+      const html = new XMLSerializer().serializeToString(clone);
+      const svg =
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
+        '<foreignObject width="100%" height="100%">' +
+        `<div xmlns="http://www.w3.org/1999/xhtml" style="width:${width}px;height:${height}px;overflow:hidden">` +
+        `<div style="position:relative;left:-${scrollX}px;top:-${scrollY}px">` +
+        html +
+        "</div></div></foreignObject></svg>";
+      const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+      const image = new Image();
+      image.onload = function () {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext("2d").drawImage(image, 0, 0);
+        postResult(canvas.toDataURL("image/png"));
+      };
+      image.onerror = function () {
+        postResult(null);
+      };
+      image.src = svgUrl;
+    } catch (_error) {
+      postResult(null);
+    }
+  }
+
+  window.addEventListener("message", function (event) {
+    if (!event.data) return;
+    // Only accept messages from the direct parent frame. Blocks sibling /
+    // unrelated-window postMessage senders that could otherwise reach us.
+    if (event.source !== window.parent) return;
+
+    const trustedParentOrigin = getTrustedParentOrigin(event);
+    if (!trustedParentOrigin) return;
+    trustedTopOrigin = trustedParentOrigin;
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_START") {
+      scrollForwarding = true;
+      emitScroll();
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_STOP") {
+      scrollForwarding = false;
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
+      scrollRaf = 0;
+      return;
+    }
+
+    if (event.data.type !== "INLINE_EDIT_CAPTURE_REQUEST") return;
+
+    handleCaptureRequest(event);
+  });
+})();
+
+
+</script></body>
+</html>
